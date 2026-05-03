@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Sleep Calculator</title>
+
+<style>
+body {
+  margin:0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.container {
+  backdrop-filter: blur(15px);
+  background: rgba(255,255,255,0.1);
+  padding:25px;
+  border-radius:20px;
+  width:350px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.5);
+  text-align:center;
+}
+
+h1 {margin-bottom:10px;}
+
+input, select, button {
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border:none;
+  border-radius:10px;
+}
+
+button {
+  background:#00ffd5;
+  color:black;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.result {
+  margin-top:15px;
+  font-size:16px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1 id="title">Sleep Calculator</h1>
+
+  <select onchange="changeLanguage(this.value)">
+    <option value="en">English</option>
+    <option value="ur">Urdu</option>
+    <option value="sd">Sindhi</option>
+    <option value="hi">Hindi</option>
+    <option value="es">Spanish</option>
+    <option value="ar">Arabic</option>
+  </select>
+
+  <label id="sleepLabel">Sleep Time</label>
+  <input type="time" id="sleepTime">
+
+  <label id="wakeLabel">Wake Time</label>
+  <input type="time" id="wakeTime">
+
+  <button onclick="calculateSleep()" id="sleepBtn">Calculate Wake Times</button>
+  <button onclick="calculateWake()" id="wakeBtn">Calculate Sleep Times</button>
+  <button onclick="sleepNow()">Sleep Now</button>
+
+  <button onclick="playSound('rain')">🌧 Rain</button>
+  <button onclick="playSound('desert')">🏜 Desert</button>
+  <button onclick="playSound('white')">🎧 White Noise</button>
+
+  <div class="result" id="result"></div>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+let currentLang = 'en';
+
+const translations = {
+  en:{title:"Sleep Calculator",sleep:"Sleep Time",wake:"Wake Time",res1:"Best wake times:",res2:"Best sleep times:"},
+  ur:{title:"نیند کیلکولیٹر",sleep:"سونے کا وقت",wake:"جاگنے کا وقت",res1:"جاگنے کے بہترین اوقات:",res2:"سونے کے بہترین اوقات:"},
+  sd:{title:"ننڊ حساب ڪندڙ",sleep:"سمهڻ جو وقت",wake:"جاڳڻ جو وقت",res1:"جاڳڻ جا بهترين وقت:",res2:"سمهڻ جا بهترين وقت:"},
+  hi:{title:"स्लीप कैलकुलेटर",sleep:"सोने का समय",wake:"जागने का समय",res1:"जागने का सही समय:",res2:"सोने का सही समय:"},
+  es:{title:"Calculadora de Sueño",sleep:"Hora de dormir",wake:"Hora de despertar",res1:"Mejores horas para despertar:",res2:"Mejores horas para dormir:"},
+  ar:{title:"حاسبة النوم",sleep:"وقت النوم",wake:"وقت الاستيقاظ",res1:"أفضل أوقات الاستيقاظ:",res2:"أفضل أوقات النوم:"}
+};
+
+function changeLanguage(lang){
+  currentLang = lang;
+  document.getElementById("title").innerText = translations[lang].title;
+  document.getElementById("sleepLabel").innerText = translations[lang].sleep;
+  document.getElementById("wakeLabel").innerText = translations[lang].wake;
+}
+
+function calculateSleep(){
+  let val = document.getElementById("sleepTime").value;
+  if(!val) return;
+
+  let [h,m]=val.split(":");
+  let base=new Date();
+  base.setHours(h,m);
+
+  let cycles=[4,5,6];
+  let result=[];
+
+  cycles.forEach(c=>{
+    let t=new Date(base);
+    t.setMinutes(t.getMinutes()+c*90+15);
+    result.push(t.toLocaleTimeString());
+  });
+
+  document.getElementById("result").innerHTML = translations[currentLang].res1 + "<br>" + result.join("<br>");
+}
+
+function calculateWake(){
+  let val=document.getElementById("wakeTime").value;
+  if(!val) return;
+
+  let [h,m]=val.split(":");
+  let base=new Date();
+  base.setHours(h,m);
+
+  let cycles=[4,5,6];
+  let result=[];
+
+  cycles.forEach(c=>{
+    let t=new Date(base);
+    t.setMinutes(t.getMinutes()-c*90-15);
+    result.push(t.toLocaleTimeString());
+  });
+
+  document.getElementById("result").innerHTML = translations[currentLang].res2 + "<br>" + result.join("<br>");
+}
+
+function sleepNow(){
+  let now=new Date();
+  document.getElementById("sleepTime").value = now.toTimeString().slice(0,5);
+  calculateSleep();
+}
+
+function playSound(type){
+  let audio=document.getElementById("audio");
+
+  if(type==='rain') audio.src='https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+  if(type==='desert') audio.src='https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3';
+  if(type==='white') audio.src='https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3';
+
+  audio.loop=true;
+  audio.play();
+}
+</script>
+
+</body>
+</html>
